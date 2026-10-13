@@ -21,3 +21,8 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+/dist
+
+# supabase
+supabase/.branches
+supabase/.temp

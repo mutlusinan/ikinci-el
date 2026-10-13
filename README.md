@@ -9,27 +9,35 @@
 This project developed for [**Patika.dev - Protein React Bootcamp**](https://www.patika.dev/bootcamp/protein-react-bootcamp) as final assessment. Design criterias, operating logic and API provided by bootcamp. 
 
 ## Installation
-For using on localhost:
+The original bootcamp API is gone; the app now talks to [Supabase](https://supabase.com) directly from the browser (Auth, Postgres with RLS, Storage).
 
-In project directory, install required files with:
+1. Create a Supabase project and apply the schema + seed:
+   ```bash
+   supabase link --project-ref <project-ref>
+   supabase db push --include-seed
+   supabase config push
+   ```
+2. Copy `.env.example` to `.env.local` and fill in the project URL and publishable (anon) key.
+3. Install and run:
+   ```bash
+   npm install
+   npm run dev
+   ```
 
-### `npm install`
+On Vercel, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`; `vercel.json` handles the Vite build and SPA routing.
 
-Then you can run with:
-
-### `npm run`
-
-After this step, open http://localhost:3000 to view it in your browser.
+### Keep-alive
+Free Supabase projects pause after a week of inactivity. `.github/workflows/supabase-keepalive.yml` pings the REST API once a day; it needs the `SUPABASE_URL` and `SUPABASE_ANON_KEY` repository secrets.
 
 ## Technologies, libraries, packages & tools
 
 | - | Description |
 | ------------- |:-------------:|
-| React | Main library |
-| React Router DOM      | Routing operations |
+| React 19 + Vite | Main library and build tool |
+| React Router | Routing operations |
 | Yup & Formik | Validation and warnings |
 | Toastify | Notifications (toasters) |
-| Axios | HTTP client for API |
+| Supabase | Auth, database and image storage |
 | clsx | Controlling classes with conditions |
 | SCSS | CSS compiler |
 
