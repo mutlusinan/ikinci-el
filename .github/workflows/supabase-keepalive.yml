@@ -1,10 +1,12 @@
-# Free Supabase projeleri 7 gün hareketsiz kalınca duraklatılır.
-# Günde bir kez tek satırlık bir REST sorgusu projeyi uyanık tutar.
+# Free Supabase projeleri bir süre hareketsiz kalınca duraklatılır.
+# ikinci-el'in gerçek trafiği bitti; günde tek GET, kadikoy-bak'ı 2026-12-03/04'te durduran desenle aynı.
+# Her gün: keepalive_ping() RPC'si ile veritabanına bir satır yazan bir POST,
+# ardından üç farklı tabloya GET.
 name: Supabase keep-alive
 
 on:
   schedule:
-    - cron: "17 6 * * *" # her gün 06:17 UTC
+    - cron: "17 6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -15,11 +17,30 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Ping Supabase
+      - name: POST keepalive_ping (write a row)
         run: |
-          curl --fail --silent --show-error --retry 3 --retry-delay 10 \
-            "${{ secrets.SUPABASE_URL }}/rest/v1/categories?select=id&limit=1" \
-            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}"
+          body=$(curl --fail --silent --show-error --retry 3 --retry-delay 10 \
+            -X POST "${{ secrets.SUPABASE_URL }}/rest/v1/rpc/keepalive_ping" \
+            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
+            -H "Content-Type: application/json" \
+            -d '{}')
+          echo "$body"
+          # Boş cevap = satır yazılmadı; workflow kırmızı olsun.
+          echo "$body" | grep -q '"pinged_at"'
+
+      - name: GET three tables
+        run: |
+          for path in \
+            "categories?select=id&limit=1" \
+            "brands?select=id&limit=1" \
+            "products?select=id&limit=1" \
+          ; do
+            echo "GET $path"
+            curl --fail --silent --show-error --retry 3 --retry-delay 10 \
+              "${{ secrets.SUPABASE_URL }}/rest/v1/$path" \
+              -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}"
+            echo
+          done
 
       # GitHub, 60 gün commit almayan public repolarda zamanlanmış workflow'ları kapatır.
       # Workflow'u yeniden "enable" etmek bu sayacı sıfırlar.
